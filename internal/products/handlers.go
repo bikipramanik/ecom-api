@@ -1,8 +1,9 @@
 package products
 
 import (
-	"encoding/json"
 	"net/http"
+
+	"github.com/bikipramanik/ecom-api/internal/json"
 )
 
 type handler struct {
@@ -19,7 +20,9 @@ func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
 	//1. call the service -> ListProduct
 	//2. return json in http response
 
-	products := []string{"Hello", "world"}
+	products := struct {
+		Products []string `josn:"products"`
+	}{}
 
-	json.NewEncoder(w).Encode(products)
+	json.Write(w, http.StatusOK, products)
 }
