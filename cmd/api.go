@@ -17,7 +17,7 @@ type application struct {
 	db     *pgx.Conn
 }
 
-// mount
+// mount wires together middleware, dependencies (DB -> Service -> Handler), and URL routes.
 func (app *application) mount() http.Handler {
 	r := chi.NewRouter()
 	// A good base middleware stack
@@ -50,8 +50,12 @@ func (app *application) mount() http.Handler {
 		w.Write([]byte("hi"))
 	})
 
+	// Dependency Injection: connect Database -> Service (logic) -> Handler (HTTP).
 	productService := products.NewService(repo.New(app.db))
 	productHandler := products.NewHandler(productService)
+
+	// Register HTTP endpoints (like GoRouter routes in Flutter).
+	// Notice we pass the handler method without (), so Chi calls it when a request arrives.
 	r.Get("/products", productHandler.ListProducts)
 	r.Get("/products/{id}", productHandler.FindProductById)
 
