@@ -6,6 +6,7 @@ import (
 	"time"
 
 	repo "github.com/bikipramanik/ecom-api/internal/adapters/postgresql/sqlc"
+	"github.com/bikipramanik/ecom-api/internal/orders"
 	"github.com/bikipramanik/ecom-api/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -58,6 +59,12 @@ func (app *application) mount() http.Handler {
 	// Notice we pass the handler method without (), so Chi calls it when a request arrives.
 	r.Get("/products", productHandler.ListProducts)
 	r.Get("/products/{id}", productHandler.FindProductById)
+
+
+	orderService := orders.NewService(repo.New(app.db), app.db)
+	ordersHandler := orders.NewHandler(orderService)
+
+	r.Post("/orders", ordersHandler.PlaceOrder)
 
 	// http.ListenAndServe(":3333", r)
 	return r
